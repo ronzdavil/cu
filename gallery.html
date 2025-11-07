@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {font-family: system-ui, sans-serif;background: #f8fafc;padding: 20px;text-align: center;}
+    h2 {margin-bottom: 20px;}
+    .grid {display: grid;grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));gap: 12px;}
+    img {width: 100%;border-radius: 10px;box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    a {display: inline-block;margin-bottom: 15px;color: #2563eb;text-decoration: none;}
+  </style>
+</head>
+<body>
+  <a href="index.html">← Back to Camera</a>
+  <h2>Uploaded Photos</h2>
+  <div class="grid" id="gallery"></div>
+
+  <script>
+    const supabaseUrl = window.NEXT_PUBLIC_SUPABASE_URL || "<YOUR_SUPABASE_URL>";
+    const supabaseKey = window.NEXT_PUBLIC_SUPABASE_KEY || "<YOUR_SUPABASE_KEY>";
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function loadGallery() {
+      const gallery = document.getElementById('gallery');
+      const { data, error } = await supabase.storage.from('photos').list('', { limit: 100 });
+      if (error) return alert('Error loading images.');
+      gallery.innerHTML = '';
+      for (const file of data.reverse()) {
+        const { data: urlData } = supabase.storage.from('photos').getPublicUrl(file.name);
+        const img = document.createElement('img');
+        img.src = urlData.publicUrl;
+        gallery.appendChild(img);
+      }
+    }
+    loadGallery();
+  </script>
+</body>
+</html>
